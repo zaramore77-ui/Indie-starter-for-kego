@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indie starter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f7;color:#292526;font:15px/1.45 Arial,sans-serif}
+main{max-width:960px;margin:auto;padding:18px 15px 60px}header{padding:8px 2px 17px}
+header p{margin:0;font:17px/1.45 Georgia,serif;color:#393235}
+#tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+input{border:1px solid #ded9d7;background:white;border-radius:9px;padding:11px 13px;font-size:14px;flex:1;min-width:180px}
+#count{font-size:12px;color:#777}button,.store{border:1px solid #dcd5d2;background:#fff;border-radius:18px;padding:7px 10px;color:#45403e;font-size:12px;cursor:pointer;text-decoration:none}
+button.on{background:#e9e2df;border-color:#b9aaa4}.play{background:#f1eeec}
+#songs{display:grid;grid-template-columns:1fr;gap:0}
+.song{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid #e9e5e3;align-items:start}
+.cover{width:76px;height:76px;border-radius:5px;background:#e9e3e1;object-fit:cover}
+.songtitle{font-size:15px;font-weight:600;margin:2px 0 3px}.artist{font-size:13px;color:#777}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.status{font-size:11px;color:#8a7770;margin-top:6px}
+audio{display:block;width:min(100%,340px);height:34px;margin-top:8px}
+.store{display:inline-block;margin-top:7px;font-size:10px;padding:5px 8px}
+@media(min-width:700px){#songs{grid-template-columns:1fr 1fr;column-gap:24px}.song{padding:14px 0}}
+</style></head><body><main>
+<header><p>Here's your indie starter. I hope you like and enjoy ittt!!</p></header>
+<div id="tools"><input id="search" type="search" placeholder="Search songs or artists"><span id="count">0 of 106 listened to</span><button id="share">Copy my ratings</button></div>
+<section id="songs"></section>
+</main>
+<script>
+const tracks=[["Static", "Steve Lacy"], ["Cigarettes out the Window", "TV Girl"], ["Jealous", "Eyedress"], ["Something About You", "Eyedress"], ["Deceptacon", "Le Tigre"], ["Vanished", "Crystal Castles"], ["No Surprises", "Radiohead"], ["Creep", "Radiohead"], ["All I Need", "Radiohead"], ["Duvet", "Bôa"], ["Boys Don't Cry", "The Cure"], ["Freaks", "Surf Curse"], ["Romantic Lover", "Eyedress"], ["Nine", "Dean Blunt"], ["Innocence", "Depeche Mode"], ["Blue Hair", "TV Girl"], ["Lovers Rock", "TV Girl"], ["Free Fall", "Rainbow Kitten Surprise"], ["100", "Dean Blunt"], ["Mrs Magic", "Strawberry Guy"], ["Lovely Machine", "TV Girl"], ["The Blonde", "TV Girl"], ["Where'd All the Time Go?", "Dr. Dog"], ["Heart to Heart", "Mac DeMarco"], ["A New Kind of Love (Demo)", "Frou Frou"], ["Not Allowed", "TV Girl"], ["Dream", "Sylvia Powell"], ["I Was All Over Her", "Salvia Palth"], ["Mrs", "Dominic Fike"], ["Mama's Boy", "Dominic Fike"], ["Loser Club", "WiFi Skeleton"], ["On Fi", "The Sims"], ["Heaven Knows I'm Miserable Now", "The Smiths"], ["Money", "The Drums"], ["Fools", "Frankie Cosmos"], ["Better in the Dark", "TV Girl"], ["Velvet Ring", "Big Thief"], ["23 (Remaster)", "Big Thief"], ["Chamber of Reflection", "Mac DeMarco"], ["Dark Red", "Steve Lacy"], ["Nope, We Are Too Late, I Already Died", "WiFi Skeleton"], ["Looking Out for You", "Joy Again"], ["For the First Time", "Mac DeMarco"], ["Champagne Coast", "Blood Orange"], ["Bad Habit", "Steve Lacy"], ["Pain", "PinkPantheress"], ["Let Down", "Radiohead"], ["No Other Heart", "Mac DeMarco"], ["Jigsaw Falling Into Place", "Radiohead"], ["Taking What's Not Yours", "TV Girl"], ["Earrings", "Malcolm Todd"], ["Pretty Girl", "Clairo"], ["An Eater", "Matt Martians"], ["Louise", "TV Girl"], ["Kiss Me", "Sixpence None the Richer"], ["Insomniac", "Memo Boy"], ["Telephone", "Vacations"], ["Birds Don't Sing", "TV Girl"], ["Deathmetal", "Panchiko"], ["It's Like I'm Not Even Here", "Mthu"], ["Geez I'm Ugly", "Mthu"], ["She Said", "Mthu"], ["Sleepyhead", "Passion Pit"], ["Freaking Out the Neighborhood", "Mac DeMarco"], ["Lies in the Eyes of Love", "Part Time"], ["Five", "Dean Blunt"], ["The Difference", "Flume"], ["Baby Hotline", "Jack Stauber"], ["I Thought I Saw Your Face Today", "She & Him"], ["Hell N Back", "Bakar"], ["It Almost Worked", "TV Girl"], ["Brian Is the Most Beautiful", "Memo Boy"], ["Another One", "Mac DeMarco"], ["Body Dysmorphia", "Eyedress"], ["Moonlight on the River", "Mac DeMarco"], ["Kids", "Current Joys"], ["Futile Devices", "Sufjan Stevens"], ["Mud", "Leon Thomas"], ["Stephanie", "Nafets Is Bougie"], ["Italian Magic Be Like", "Project Dump"], ["Unhappy (Slowed)", "Sorrow"], ["Loose Cannon", "Puzzle"], ["Stolen From Each Other", "Nuova Charisma"], ["My Kind of Woman", "Mac DeMarco"], ["Hate Yourself", "TV Girl"], ["Pantyhose", "TV Girl"], ["Monday", "TV Girl"], ["Jela", "TV Girl"], ["Television", "Current Joys"], ["White Keys", "Dominic Fike"], ["Orbiter", "Noah Kahan"], ["Daughter of a Cop", "TV Girl"], ["So Far Away", "Part Time"], ["Pitiful", "Mthu"], ["Still Ill (2011 Remaster)", "The Smiths"], ["I Would End It Tonight", "Mthu"], ["Setting Sun", "You'll Never Get to Heaven"], ["New Flesh", "Current Joys"], ["Mystery of Love", "Sufjan Stevens"], ["Fourth of July", "Sufjan Stevens"], ["Treehouse", "Alex G"], ["Sixteen Mirrors", "Alex G"], ["Mary", "Alex G"], ["Blondie", "Current Joys"], ["Back to the Old House (2011 Remaster)", "The Smiths"], ["Weird Fishes/Arpeggi", "Radiohead"]];
+const artistNames=["Alex G", "Bakar", "Big Thief", "Blood Orange", "Bôa", "Clairo", "Crystal Castles", "Current Joys", "Dean Blunt", "Depeche Mode", "Dominic Fike", "Dr. Dog", "Eyedress", "Flume", "Frankie Cosmos", "Frou Frou", "Jack Stauber", "Joy Again", "Le Tigre", "Leon Thomas", "Mac DeMarco", "Malcolm Todd", "Matt Martians", "Memo Boy", "Mthu", "Nafets Is Bougie", "Noah Kahan", "Nuova Charisma", "Panchiko", "Part Time", "Passion Pit", "PinkPantheress", "Project Dump", "Puzzle", "Radiohead", "Rainbow Kitten Surprise", "Salvia Palth", "She & Him", "Sixpence None the Richer", "Sorrow", "Steve Lacy", "Strawberry Guy", "Sufjan Stevens", "Surf Curse", "Sylvia Powell", "TV Girl", "The Cure", "The Drums", "The Sims", "The Smiths", "Vacations", "WiFi Skeleton", "You'll Never Get to Heaven"];
+const ratings={}, listened=new Set(), catalogue={};
+const root=document.getElementById('songs'),search=document.getElementById('search'),count=document.getElementById('count');
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76"><rect width="100%" height="100%" fill="#e9e3e1"/><circle cx="38" cy="38" r="21" fill="#d4c7c2"/><circle cx="38" cy="38" r="5" fill="#faf8f7"/></svg>');
+function progress(){count.textContent=`${listened.size} of ${tracks.length} listened to`;}
+function cardFor(i){
+ const [title,artist]=tracks[i],card=document.createElement('article');card.className='song';
+ const img=document.createElement('img');img.className='cover';img.alt='Album artwork';img.src=fallback;
+ const body=document.createElement('div');
+ body.innerHTML=`<div class="songtitle"></div><div class="artist"></div><div class="controls"><button class="play">▶ Preview</button><button data-rate="love">I love it</button><button data-rate="like">I like it</button><button data-rate="nope">Not for me</button><button data-tick>${listened.has(i)?'✓ Listened':'Tick listened'}</button></div><div class="status">Loading album artwork and preview…</div>`;
+ body.querySelector('.songtitle').textContent=title;body.querySelector('.artist').textContent=artist;
+ card.append(img,body);
+ body.querySelectorAll('[data-rate]').forEach(b=>{const k=b.dataset.rate;if(ratings[i]===k)b.classList.add('on');b.onclick=()=>{ratings[i]=ratings[i]===k?null:k;if(!ratings[i])delete ratings[i];listened.add(i);render();progress();};});
+ body.querySelector('[data-tick]').onclick=()=>{listened.has(i)?listened.delete(i):listened.add(i);render();progress();};
+ body.querySelector('.play').onclick=()=>play(i,body);
+ const item=findMatch(title,artist);
+ if(item)apply(item,img,body);
+ else {const st=body.querySelector('.status');if(st)st.textContent='Album artwork or preview not found in the music catalogue';}
+ return card;
+}
+function findMatch(title,artist){
+ const arr=catalogue[norm(artist)]||[];
+ const t=norm(title),a=norm(artist);
+ return arr.find(x=>norm(x.trackName)===t && norm(x.artistName).includes(a.slice(0,Math.min(5,a.length))))
+ || arr.find(x=>norm(x.trackName)===t);
+}
+function apply(item,img,body){
+ if(item.artworkUrl100)img.src=item.artworkUrl100.replace('100x100bb','300x300bb');
+ body.dataset.preview=item.previewUrl||'';
+ const st=body.querySelector('.status');
+ if(st)st.textContent=item.previewUrl?'Album artwork loaded. Preview available below.':'Album artwork loaded. No short preview listed.';
+ const link=document.createElement('a');link.className='store';link.textContent='Apple Music';link.href=item.trackViewUrl||'https://music.apple.com';link.target='_blank';link.rel='noopener';
+ if(!body.querySelector('.store'))body.append(link);
+}
+function play(i,body){
+ const url=body.dataset.preview;
+ if(!url){const st=body.querySelector('.status');if(st)st.textContent='No playable preview is listed for this song.';return;}
+ let audio=body.querySelector('audio');
+ if(!audio){audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=url;body.append(audio);}
+ audio.play().catch(()=>{const st=body.querySelector('.status');if(st)st.textContent='Tap play on the audio player to start the preview.';});
+}
+function render(){root.innerHTML='';const q=search.value.toLowerCase();tracks.forEach(([t,a],i)=>{if((t+' '+a).toLowerCase().includes(q))root.append(cardFor(i));});}
+async function loadCatalogue(){
+ // One catalogue lookup per artist. The page remains usable while artwork loads.
+ for(let i=0;i<artistNames.length;i++){
+  const artist=artistNames[i];
+  try{
+   const url='https://itunes.apple.com/search?term='+encodeURIComponent(artist)+'&entity=song&limit=200';
+   const response=await fetch(url);const data=await response.json();
+   catalogue[norm(artist)]=data.results||[];
+  }catch(e){catalogue[norm(artist)]=[];}
+  // Update visible cards for this artist as soon as its catalogue response arrives.
+  document.querySelectorAll('.song').forEach(card=>{
+   const artistText=card.querySelector('.artist')?.textContent;
+   if(norm(artistText)!==norm(artist))return;
+   const title=card.querySelector('.songtitle')?.textContent;
+   const item=findMatch(title,artist);
+   if(item)apply(item,card.querySelector('.cover'),card.querySelector('div:nth-child(2)'));
+   else {const st=card.querySelector('.status');if(st)st.textContent='Artwork or preview not found in the music catalogue';}
+  });
+  await new Promise(r=>setTimeout(r,900));
+ }
+}
+search.addEventListener('input',render);
+document.getElementById('share').onclick=async()=>{
+ const lines=['My indie starter ratings',''];
+ tracks.forEach(([t,a],i)=>{if(ratings[i]||listened.has(i)){const label={love:'I love it',like:'I like it',nope:'Not for me'}[ratings[i]]||'Listened';lines.push(`${t} | ${a}: ${label}`);}});
+ const value=lines.join('\n');
+ try{await navigator.clipboard.writeText(value);document.getElementById('share').textContent='Copied';}
+ catch(e){prompt('Copy your ratings:',value);}
+};
+render();progress();loadCatalogue();
+</script></body></html>
